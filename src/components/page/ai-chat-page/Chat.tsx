@@ -85,10 +85,11 @@ const Chat = () => {
     onFinish: ({ message }) => {
       message.parts.forEach((part) => {
         if (part.type === "tool-emailSender") {
-          const hasError = part.state === "output-error"
-          if (hasError) {
-            toast.danger(part.errorText, { indicator: null })
-          } else {
+          if (part.state === "output-error") {
+            toast.danger("Email could not be sent. Please try again.", {
+              indicator: null,
+            })
+          } else if (part.state === "output-available" && !part.preliminary) {
             toast.success("Email sent successfully", { indicator: null })
           }
         }

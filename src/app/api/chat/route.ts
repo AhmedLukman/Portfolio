@@ -1,5 +1,5 @@
-import { sendEmailByAI } from "@/lib/actions"
 import { PAGE_LINKS } from "@/lib/constants"
+import { sendContactEmail } from "@/lib/contact-email"
 import {
   BACKEND_TECHS,
   CERTIFICATIONS,
@@ -111,27 +111,13 @@ export async function POST(req: Request) {
           name: z.string().describe("The name of the sender"),
           message: z.string().describe("The message to send"),
         }),
-        execute: async ({ recipientEmail, name, message }) => {
+        execute: async (contact) => {
           const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
-          if (!emailRegex.test(recipientEmail)) {
+          if (!emailRegex.test(contact.recipientEmail)) {
             throw new Error("Invalid email format")
           }
-          try {
-            await sendEmailByAI({
-              recipientEmail,
-              name,
-              message,
-            })
-            return {
-              recipientEmail,
-              name,
-              message,
-            }
-          } catch (error) {
-            throw new Error(
-              error instanceof Error ? error.message : "Unknown error occurred",
-            )
-          }
+          await sendContactEmail(contact)
+          return contact
         },
       }),
     },

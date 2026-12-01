@@ -48,13 +48,6 @@ export const PAGE_LINKS = [
   },
 ]
 
-export const initialFormState = {
-  name: "",
-  recipientEmail: "",
-  message: "",
-  db: undefined,
-}
-
 export const ProjectStatus = {
   completed: "Completed",
   pending: "In Progress",

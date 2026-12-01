@@ -2,116 +2,49 @@
 
 import "server-only"
 
-import { Resend } from "resend"
 import z from "zod"
-import { EmailTemplate } from "../components/page/contact-page/EmailTemplate"
-import { initialFormState } from "./constants"
+import { sendContactEmail } from "./contact-email"
 
 const contactFormSchema = z.object({
-  name: z.string().min(1, "Name is required").trim(),
-  recipientEmail: z
-    .email("Invalid email address")
-    .min(1, "Email is required")
-    .trim(),
-  message: z.string().min(1, "Message is required").trim(),
-  db: z.enum(["success", "error"]).optional(),
+  name: z.string().trim().min(1, "Name is required"),
+  recipientEmail: z.string().trim().email("Invalid email address"),
+  message: z.string().trim().min(1, "Message is required"),
 })
 
-type ContactForm = z.infer<typeof contactFormSchema>
-
-const envSchema = z.object({
-  RESEND_API_KEY: z.string().min(1),
-  MY_EMAIL: z.string().min(1),
-})
-
-const { MY_EMAIL, RESEND_API_KEY } = envSchema.parse(process.env)
-
-export const sendEmailByAI = async ({
-  recipientEmail,
-  name,
-  message,
-}: Omit<ContactForm, "db">) => {
-  const resend = new Resend(RESEND_API_KEY)
-  await resend.emails.send({
-    from: "Contact <onboarding@resend.dev>",
-    to: MY_EMAIL,
-    subject: `Contact form submission from ${name}`,
-    react: await EmailTemplate({
-      name,
-      recipientEmail,
-      message,
-    }),
-    replyTo: recipientEmail,
-    text: `Contact form submission from ${name}. Please view this email in an HTML-compatible email client.`,
-  })
+type ContactDraft = z.infer<typeof contactFormSchema>
+type ContactFormResult = {
+  status: "success" | "error" | "invalid"
+  draft?: ContactDraft
+  fieldErrors?: Partial<Record<keyof ContactDraft, string[]>>
 }
-const firstError = (
-  tree: {
-    errors: string[]
-    properties?:
-      | {
-          name?:
-            | {
-                errors: string[]
-              }
-            | undefined
-          recipientEmail?:
-            | {
-                errors: string[]
-              }
-            | undefined
-          message?:
-            | {
-                errors: string[]
-              }
-            | undefined
-          db?:
-            | {
-                errors: string[]
-              }
-            | undefined
-        }
-      | undefined
-  },
-  key: keyof ContactForm,
-) => tree.properties?.[key]?.errors?.[0] ?? ""
 
 export const sendEmail = async (
   _: unknown,
   formData: FormData,
-): Promise<ContactForm> => {
-  const parsedFormData = Object.fromEntries(formData)
-  const { success, data, error } = contactFormSchema.safeParse(parsedFormData)
-
-  if (!success) {
-    const tree = z.treeifyError(error)
+): Promise<ContactFormResult> => {
+  const readField = (name: keyof ContactDraft) => {
+    const value = formData.get(name)
+    return typeof value === "string" ? value : ""
+  }
+  const draft = {
+    name: readField("name"),
+    recipientEmail: readField("recipientEmail"),
+    message: readField("message"),
+  }
+  const result = contactFormSchema.safeParse(draft)
+  if (!result.success) {
     return {
-      ...initialFormState,
-      name: firstError(tree, "name"),
-      recipientEmail: firstError(tree, "recipientEmail"),
-      message: firstError(tree, "message"),
+      status: "invalid",
+      draft,
+      fieldErrors: z.flattenError(result.error).fieldErrors,
     }
   }
 
   try {
-    const resend = new Resend(RESEND_API_KEY)
-    await resend.emails.send({
-      from: "Contact <onboarding@resend.dev>",
-      to: MY_EMAIL,
-      subject: `Contact form submission from ${data.name}`,
-      react: await EmailTemplate(data),
-      replyTo: data.recipientEmail,
-      text: `Contact form submission from ${data.name}. Please view this email in an HTML-compatible email client.`,
-    })
-    return {
-      ...initialFormState,
-      db: "success",
-    }
+    await sendContactEmail(result.data)
+    return { status: "success" }
   } catch (error) {
     console.error(error)
-    return {
-      ...initialFormState,
-      db: "error",
-    }
+    return { status: "error", draft }
   }
 }
