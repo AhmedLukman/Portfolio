@@ -58,6 +58,7 @@ import Kelvin from "public/assets/images/testimonials/kelvin.jpg"
 import ThomsonReuters from "public/assets/images/thomsonreuters.png"
 import ThreeJS from "public/assets/images/threejs.svg"
 import Trinetium from "public/assets/images/trinetium.jpeg"
+import Udemy from "public/assets/images/udemy.svg"
 import WekanCLI from "public/assets/images/wekan-cli.svg"
 import WorldVisualizer from "public/assets/images/worldvisualizer.png"
 import Yoonka from "public/assets/images/yoonka.jpeg"
@@ -66,22 +67,22 @@ import { Project } from "./types"
 
 export const CERTIFICATIONS = [
   {
-    title: "Diploma in Business Information Technology",
-    organization: "Strathmore Institute",
-    year: "2023",
-    file: "Diploma_Certificate",
-    description:
-      "Graduated with distinction and honored as the Best Student in the course. Mastered fundamental Business concepts and advanced Information Technology topics. Developed a robust foundation in programming, database management, data structures, networking, and web development, making me a well-rounded and highly capable professional ready to tackle complex challenges in the tech industry.",
-    logo: Strathmore,
-  },
-  {
     title: "GitHub Actions - The Complete Guide",
     organization: "Udemy",
     year: "2026",
     file: "GitHub_Actions_Udemy_Certificate",
     description:
-      "Completed 10.5 hours of training on automating software development workflows with GitHub Actions.",
-    logo: GitHubActions,
+      "Learned to configure CI/CD workflows with GitHub Actions to automate builds, tests, and deployments.",
+    logo: Udemy,
+  },
+  {
+    title: "Diploma in Business Information Technology",
+    organization: "Strathmore Institute",
+    year: "2023",
+    file: "Diploma_Certificate",
+    description:
+      "Graduated with distinction and was named Best Student in the course. Mastered core business concepts and advanced IT topics, including programming, database management, data structures, networking, and web development.",
+    logo: Strathmore,
   },
   {
     title: "Front-end Development - HTML",
@@ -107,7 +108,7 @@ export const CERTIFICATIONS = [
     year: "2023",
     file: "JS",
     description:
-      "Acquired foundational JavaScript skills, enabling dynamic and interactive web content. Developed a solid understanding of core concepts, setting the stage for advanced programming and application development.",
+      "Developed a solid understanding of core JavaScript concepts, setting the stage for advanced programming and application development.",
     logo: GreatLearning,
   },
   {
