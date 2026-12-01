@@ -22,13 +22,18 @@ const inputClassName =
   "box-border rounded-[12px] border-2 border-slate-400 bg-transparent px-3 py-2 text-body placeholder:text-body/70 shadow-[0_8px_16px_rgb(0_0_0/0.3)] focus:border-slate-300!"
 const fieldErrorClassName = "text-[#f31260]"
 
-const ContactForm = () => {
+const ContactForm = ({
+  initialSubmissionId,
+}: {
+  initialSubmissionId: string
+}) => {
   // A native POST restores one action's result in the new document. Use the
   // other action for its next POST so React never re-uploads the previous draft.
   const [firstPost, firstAction] = useActionState(sendEmail, undefined)
   const [retryPost, retryAction] = useActionState(sendEmail, undefined)
   const nativeResult = firstPost ?? retryPost
   const [result, setResult] = useState(nativeResult)
+  const submissionId = result?.submissionId ?? initialSubmissionId
   const [draft, setDraft] = useState(
     nativeResult?.draft ?? { name: "", recipientEmail: "", message: "" },
   )
@@ -58,18 +63,28 @@ const ContactForm = () => {
           }
           setDraft(submitted)
           const data = new FormData()
+          data.set("submissionId", submissionId)
           for (const [name, value] of Object.entries(submitted))
             data.set(name, value)
           startTransition(async () => {
-            const next = await sendEmail(undefined, data)
-            setResult(next)
-            if (next.status === "success") {
-              setDraft({ name: "", recipientEmail: "", message: "" })
+            try {
+              const next = await sendEmail(undefined, data)
+              setResult(next)
+              if (next.status === "success") {
+                setDraft({ name: "", recipientEmail: "", message: "" })
+              }
+            } catch {
+              setResult({ status: "error", draft: submitted, submissionId })
             }
           })
         }}
         className="mx-auto mt-14 flex max-w-lg flex-col gap-6 sm:max-w-xl"
       >
+        <input
+          type="hidden"
+          name="submissionId"
+          value={submissionId}
+        />
         <div className="flex w-full flex-col gap-6 sm:flex-row">
           <TextField
             value={draft.name}

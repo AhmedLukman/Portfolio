@@ -2,6 +2,7 @@
 
 import "server-only"
 
+import { randomUUID } from "node:crypto"
 import z from "zod"
 import { sendContactEmail } from "./contact-email"
 
@@ -14,6 +15,7 @@ const contactFormSchema = z.object({
 type ContactDraft = z.infer<typeof contactFormSchema>
 type ContactFormResult = {
   status: "success" | "error" | "invalid"
+  submissionId: string
   draft?: ContactDraft
   fieldErrors?: Partial<Record<keyof ContactDraft, string[]>>
 }
@@ -22,6 +24,8 @@ export const sendEmail = async (
   _: unknown,
   formData: FormData,
 ): Promise<ContactFormResult> => {
+  const submissionId =
+    z.uuid().safeParse(formData.get("submissionId")).data ?? randomUUID()
   const readField = (name: keyof ContactDraft) => {
     const value = formData.get(name)
     return typeof value === "string" ? value : ""
@@ -35,16 +39,17 @@ export const sendEmail = async (
   if (!result.success) {
     return {
       status: "invalid",
+      submissionId,
       draft,
       fieldErrors: z.flattenError(result.error).fieldErrors,
     }
   }
 
   try {
-    await sendContactEmail(result.data)
-    return { status: "success" }
+    await sendContactEmail(result.data, `form/${submissionId}`)
+    return { status: "success", submissionId: randomUUID() }
   } catch (error) {
     console.error(error)
-    return { status: "error", draft }
+    return { status: "error", draft, submissionId }
   }
 }

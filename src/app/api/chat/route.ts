@@ -1,5 +1,5 @@
 import { PAGE_LINKS } from "@/lib/constants"
-import { sendContactEmail } from "@/lib/contact-email"
+import { sendContactEmail, type ContactEmail } from "@/lib/contact-email"
 import {
   BACKEND_TECHS,
   CERTIFICATIONS,
@@ -27,6 +27,39 @@ export const maxDuration = 30
 
 // Empty input schema for tools that don't require parameters
 const emptyInputSchema = z.object({})
+
+function chatEmailSubmissionId(
+  messages: UIMessage[],
+  contact: ContactEmail,
+  toolCallId: string,
+) {
+  // A failed or interrupted call leaves the same send outstanding. Only a
+  // confirmed send of this message starts a new sequence for the same text.
+  let lastConfirmedCall = ""
+  for (const message of messages) {
+    for (const part of message.parts) {
+      if (
+        part.type !== "tool-emailSender" ||
+        part.state !== "output-available" ||
+        part.preliminary
+      )
+        continue
+      const sent = part.output as Partial<ContactEmail> | null
+      if (
+        sent?.recipientEmail === contact.recipientEmail &&
+        sent.name === contact.name &&
+        sent.message === contact.message
+      ) {
+        lastConfirmedCall = part.toolCallId
+      }
+    }
+  }
+  return JSON.stringify([
+    "chat",
+    messages[0]?.id ?? toolCallId,
+    lastConfirmedCall,
+  ])
+}
 
 export async function POST(req: Request) {
   const { messages }: { messages: UIMessage[] } = await req.json()
@@ -111,12 +144,15 @@ export async function POST(req: Request) {
           name: z.string().describe("The name of the sender"),
           message: z.string().describe("The message to send"),
         }),
-        execute: async (contact) => {
+        execute: async (contact, { toolCallId }) => {
           const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
           if (!emailRegex.test(contact.recipientEmail)) {
             throw new Error("Invalid email format")
           }
-          await sendContactEmail(contact)
+          await sendContactEmail(
+            contact,
+            chatEmailSubmissionId(messages, contact, toolCallId),
+          )
           return contact
         },
       }),
