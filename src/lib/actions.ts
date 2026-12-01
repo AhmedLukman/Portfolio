@@ -2,6 +2,7 @@
 
 import "server-only"
 
+import { refresh } from "next/cache"
 import { randomUUID } from "node:crypto"
 import z from "zod"
 import { sendContactEmail } from "./contact-email"
@@ -47,9 +48,11 @@ export const sendEmail = async (
 
   try {
     await sendContactEmail(result.data, `form/${submissionId}`)
-    return { status: "success", submissionId: randomUUID() }
   } catch (error) {
     console.error(error)
     return { status: "error", draft, submissionId }
   }
+  // Back navigation must not restore the consumed ID for a fresh form.
+  refresh()
+  return { status: "success", submissionId: randomUUID() }
 }

@@ -69,7 +69,13 @@ const ContactForm = ({
           startTransition(async () => {
             try {
               const next = await sendEmail(undefined, data)
-              setResult(next)
+              // Multipart encoding normalizes textarea newlines on the server.
+              // Compare field errors with the text the visitor actually submitted.
+              setResult(
+                next.status === "invalid"
+                  ? { ...next, draft: submitted }
+                  : next,
+              )
               if (next.status === "success") {
                 setDraft({ name: "", recipientEmail: "", message: "" })
               }
@@ -80,11 +86,7 @@ const ContactForm = ({
         }}
         className="mx-auto mt-14 flex max-w-lg flex-col gap-6 sm:max-w-xl"
       >
-        <input
-          type="hidden"
-          name="submissionId"
-          value={submissionId}
-        />
+        <input type="hidden" name="submissionId" value={submissionId} />
         <div className="flex w-full flex-col gap-6 sm:flex-row">
           <TextField
             value={draft.name}
