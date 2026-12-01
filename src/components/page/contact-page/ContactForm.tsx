@@ -16,11 +16,22 @@ import {
   TextArea,
   TextField,
 } from "@heroui/react"
-import { useActionState, useState, useTransition } from "react"
+import { useActionState, useRef, useState, useTransition } from "react"
 
 const inputClassName =
   "box-border rounded-[12px] border-2 border-slate-400 bg-transparent px-3 py-2 text-body placeholder:text-body/70 shadow-[0_8px_16px_rgb(0_0_0/0.3)] focus:border-slate-300!"
 const fieldErrorClassName = "text-[#f31260]"
+
+function readDraft(form: HTMLFormElement) {
+  const name = form.elements.namedItem("name") as HTMLInputElement
+  const email = form.elements.namedItem("recipientEmail") as HTMLInputElement
+  const message = form.elements.namedItem("message") as HTMLTextAreaElement
+  return {
+    name: name.value,
+    recipientEmail: email.value,
+    message: message.value,
+  }
+}
 
 const ContactForm = ({
   initialSubmissionId,
@@ -38,6 +49,11 @@ const ContactForm = ({
     nativeResult?.draft ?? { name: "", recipientEmail: "", message: "" },
   )
   const [isPending, startTransition] = useTransition()
+  const formRef = useRef<HTMLFormElement>(null)
+  const syncDraft = () => {
+    // A password manager may have filled other fields without an event.
+    if (formRef.current) setDraft(readDraft(formRef.current))
+  }
   const [dismissedResult, setDismissedResult] = useState<typeof result>()
   const isSuccess = result?.status === "success"
   const showAlert = isSuccess || result?.status === "error"
@@ -52,15 +68,11 @@ const ContactForm = ({
   return (
     <>
       <Form
+        ref={formRef}
         action={firstPost ? retryAction : firstAction}
         onSubmit={(event) => {
           event.preventDefault()
-          const fields = new FormData(event.currentTarget)
-          const submitted = {
-            name: String(fields.get("name") ?? ""),
-            recipientEmail: String(fields.get("recipientEmail") ?? ""),
-            message: String(fields.get("message") ?? ""),
-          }
+          const submitted = readDraft(event.currentTarget)
           setDraft(submitted)
           const data = new FormData()
           data.set("submissionId", submissionId)
@@ -90,8 +102,8 @@ const ContactForm = ({
         <div className="flex w-full flex-col gap-6 sm:flex-row">
           <TextField
             value={draft.name}
+            onChange={syncDraft}
             isInvalid={nameError ? true : undefined}
-            onChange={(name) => setDraft({ ...draft, name })}
             isRequired
             isReadOnly={isPending}
             name="name"
@@ -106,10 +118,8 @@ const ContactForm = ({
           </TextField>
           <TextField
             value={draft.recipientEmail}
+            onChange={syncDraft}
             isInvalid={emailError ? true : undefined}
-            onChange={(recipientEmail) =>
-              setDraft({ ...draft, recipientEmail })
-            }
             isRequired
             isReadOnly={isPending}
             className="w-full animate-slide-in-from-right gap-2 opacity-0 animation-delay-1000 sm:animation-delay-0"
@@ -128,8 +138,8 @@ const ContactForm = ({
         </div>
         <TextField
           value={draft.message}
+          onChange={syncDraft}
           isInvalid={messageError ? true : undefined}
-          onChange={(message) => setDraft({ ...draft, message })}
           isRequired
           isReadOnly={isPending}
           className="w-full animate-slide-in-from-bottom gap-2 opacity-0 animation-delay-1500 sm:animation-delay-0"
@@ -191,7 +201,10 @@ const ContactForm = ({
           <CloseButton
             aria-label="Close contact form alert"
             className="rounded-lg bg-transparent transition-colors hover:bg-current/10"
-            onPress={() => setDismissedResult(result)}
+            onPress={() => {
+              syncDraft()
+              setDismissedResult(result)
+            }}
           />
         </Alert>
       )}
