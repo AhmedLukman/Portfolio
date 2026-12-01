@@ -75,6 +75,15 @@ export const CERTIFICATIONS = [
     logo: Strathmore,
   },
   {
+    title: "GitHub Actions - The Complete Guide",
+    organization: "Udemy",
+    year: "2026",
+    file: "GitHub_Actions_Udemy_Certificate",
+    description:
+      "Completed 10.5 hours of training on automating software development workflows with GitHub Actions.",
+    logo: GitHubActions,
+  },
+  {
     title: "Front-end Development - HTML",
     organization: "Great Learning Academy",
     year: "2023",

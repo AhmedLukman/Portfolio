@@ -22,7 +22,7 @@ const CertificationsList = () => {
               <Card.Footer className="flex flex-col items-start gap-2 p-3 sm:flex-row sm:items-center sm:justify-between sm:gap-0">
                 <div className="flex items-center gap-2">
                   <Image
-                    alt={organization}
+                    alt=""
                     src={logo}
                     className="h-8 w-8 rounded-full"
                   />
