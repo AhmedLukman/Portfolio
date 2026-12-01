@@ -5,14 +5,13 @@ import CaseStudyCard from "./CaseStudyCard"
 
 const CaseStudy = ({ project: { caseStudy } }: { project: Project }) => {
   return (
-    <section className="mt-20">
+    <section id="case-study" className="mt-20 scroll-mt-12">
       <SectionHeader className="text-center">Case Study</SectionHeader>
-      <div className="mt-10 flex w-full flex-col items-center justify-center gap-4 md:flex-row">
-        {caseStudy.map((study, index) => (
+      <div className="mx-auto mt-10 grid w-full max-w-sm gap-4 md:max-w-none md:grid-cols-3">
+        {caseStudy.map((study) => (
           <CaseStudyCard
-            key={index}
+            key={study.title}
             icon={study.icon}
-            className={`animate-slide-in-from-bottom animation-delay-${index * 500}`}
             title={study.title}
             description={study.description}
           >
