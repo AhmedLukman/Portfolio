@@ -1,6 +1,8 @@
 import "server-only"
 
 import { createHash } from "node:crypto"
+import { createElement } from "react"
+import { render, toPlainText } from "react-email"
 import { Resend } from "resend"
 import z from "zod"
 import { EmailTemplate } from "../components/page/contact-page/EmailTemplate"
@@ -31,14 +33,15 @@ export async function sendContactEmail(
     )
     .digest("hex")
   const resend = new Resend(RESEND_API_KEY)
+  const html = await render(createElement(EmailTemplate, contact))
   const { data, error } = await resend.emails.send(
     {
       from: "Contact <onboarding@resend.dev>",
       to: MY_EMAIL,
       subject: `Contact form submission from ${contact.name}`,
-      react: await EmailTemplate(contact),
+      html,
       replyTo: contact.recipientEmail,
-      text: `Contact form submission from ${contact.name}. Please view this email in an HTML-compatible email client.`,
+      text: toPlainText(html),
     },
     { idempotencyKey },
   )

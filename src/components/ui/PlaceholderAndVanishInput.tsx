@@ -3,7 +3,7 @@
 
 import { Button, cn } from "@heroui/react"
 import { ChatStatus } from "ai"
-import { AnimatePresence, motion } from "framer-motion"
+import { AnimatePresence, motion } from "motion/react"
 import { useCallback, useEffect, useRef, useState } from "react"
 
 export function PlaceholdersAndVanishInput({
@@ -14,7 +14,7 @@ export function PlaceholdersAndVanishInput({
 }: {
   placeholders: string[]
   onChangeAction: (e: React.ChangeEvent<HTMLInputElement>) => void
-  onSubmitAction: (e: React.FormEvent<HTMLFormElement>) => void
+  onSubmitAction: (e: React.SubmitEvent<HTMLFormElement>) => void
   status: ChatStatus
 }) {
   const [currentPlaceholder, setCurrentPlaceholder] = useState(0)
@@ -181,7 +181,7 @@ export function PlaceholdersAndVanishInput({
     }
   }
 
-  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+  const handleSubmit = (e: React.SubmitEvent<HTMLFormElement>) => {
     e.preventDefault()
     onSubmitAction(e)
     vanishAndSubmit()

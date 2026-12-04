@@ -7,7 +7,7 @@ import {
   useMotionValue,
   useSpring,
   useTransform,
-} from "framer-motion"
+} from "motion/react"
 import Image, { StaticImageData } from "next/image"
 import React, { useState } from "react"
 
@@ -90,7 +90,7 @@ export const AnimatedTooltip = ({
           <div className="flex flex-col items-center justify-center gap-2">
             {"src" in rest ? (
               <Image
-                priority
+                preload
                 onMouseMove={handleMouseMove}
                 src={rest.src}
                 alt={name}

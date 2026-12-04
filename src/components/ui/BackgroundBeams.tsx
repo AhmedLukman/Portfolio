@@ -1,6 +1,6 @@
 "use client"
 import { cn } from "@heroui/react"
-import { motion } from "framer-motion"
+import { motion } from "motion/react"
 import React, { useState } from "react"
 
 export const BackgroundBeams = React.memo(

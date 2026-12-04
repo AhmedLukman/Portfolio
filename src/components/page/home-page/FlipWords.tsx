@@ -1,6 +1,6 @@
 "use client"
 import { cn } from "@heroui/react"
-import { AnimatePresence, motion } from "framer-motion"
+import { AnimatePresence, motion } from "motion/react"
 import { useCallback, useEffect, useState } from "react"
 
 export const FlipWords = ({

@@ -3,7 +3,7 @@
 import { RippleButton } from "@/components/ui/Ripple"
 import { faArrowLeft, faArrowRight } from "@fortawesome/free-solid-svg-icons"
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome"
-import { AnimatePresence, motion } from "framer-motion"
+import { AnimatePresence, motion } from "motion/react"
 import Image, { StaticImageData } from "next/image"
 import { useCallback, useEffect, useState } from "react"
 
@@ -94,7 +94,7 @@ export const AnimatedTestimonials = ({
                     draggable={false}
                     fill
                     className="rounded-3xl object-cover object-top"
-                    priority={index === 0}
+                    preload={index === 0}
                   />
                 </motion.div>
               ))}

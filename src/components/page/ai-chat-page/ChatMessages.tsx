@@ -3,7 +3,7 @@ import {
   faTimes,
 } from "@fortawesome/free-solid-svg-icons"
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome"
-import { ChatStatus, UIDataTypes, UIMessage, UITools } from "ai"
+import type { ChatStatus, UIMessage } from "ai"
 import { useEffect, useRef } from "react"
 import ReactMarkdown from "react-markdown"
 
@@ -11,7 +11,7 @@ const ChatMessages = ({
   messages,
   status,
 }: {
-  messages: UIMessage<unknown, UIDataTypes, UITools>[]
+  messages: UIMessage[]
   status: ChatStatus
 }) => {
   const messagesEndRef = useRef<HTMLDivElement>(null)

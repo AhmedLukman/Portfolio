@@ -50,7 +50,7 @@ const ProjectOverview = ({
           alt={title}
           sizes="(min-width: 1540px) 492px, (min-width: 1280px) 438px, (min-width: 1040px) calc(26.36vw + 66px), (min-width: 980px) 816px, (min-width: 780px) calc(72.78vw + 117px), calc(100vw - 55px)"
           fill
-          priority
+          preload
           className="animate-slide-in-from-left object-contain object-top"
         />
       </div>

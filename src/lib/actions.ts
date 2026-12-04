@@ -9,7 +9,7 @@ import { sendContactEmail } from "./contact-email"
 
 const contactFormSchema = z.object({
   name: z.string().trim().min(1, "Name is required"),
-  recipientEmail: z.string().trim().email("Invalid email address"),
+  recipientEmail: z.string().trim().pipe(z.email("Invalid email address")),
   message: z.string().trim().min(1, "Message is required"),
 })
 

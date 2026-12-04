@@ -23,7 +23,7 @@ const ContactPage = async () => {
       <Image
         src={ShakingHandsImage}
         className="absolute top-24 right-0 hidden w-80 object-contain 2xl:block"
-        priority
+        preload
         alt="Shaking hands with contract illustration"
       />
     </PageWrapper>

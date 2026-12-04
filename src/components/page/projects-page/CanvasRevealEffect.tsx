@@ -1,8 +1,7 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
 "use client"
 import { cn } from "@heroui/react"
 import { Canvas, useFrame, useThree } from "@react-three/fiber"
-import React, { useCallback, useMemo, useRef } from "react"
+import { useMemo, useRef } from "react"
 import * as THREE from "three"
 
 export const CanvasRevealEffect = ({
@@ -10,7 +9,7 @@ export const CanvasRevealEffect = ({
   opacities = [0.3, 0.3, 0.3, 0.5, 0.5, 0.5, 0.8, 0.8, 0.8, 1],
   colors = [[0, 255, 255]],
   containerClassName,
-  dotSize,
+  dotSize = 3,
   showGradient = true,
 }: {
   /**
@@ -28,18 +27,15 @@ export const CanvasRevealEffect = ({
     <div className={cn("relative h-full w-full", containerClassName)}>
       <div className="h-full w-full">
         <DotMatrix
-          colors={colors ?? [[0, 255, 255]]}
-          dotSize={dotSize ?? 3}
-          opacities={
-            opacities ?? [0.3, 0.3, 0.3, 0.5, 0.5, 0.5, 0.8, 0.8, 0.8, 1]
-          }
+          colors={colors}
+          dotSize={dotSize}
+          opacities={opacities}
           shader={`
               float animation_speed_factor = ${animationSpeed.toFixed(1)};
               float intro_offset = distance(u_resolution / 2.0 / u_total_size, st2) * 0.01 + (random(st2) * 0.15);
               opacity *= step(intro_offset, u_time * animation_speed_factor);
               opacity *= clamp((1.0 - step(intro_offset + 0.1, u_time * animation_speed_factor)) * 1.25, 1.0, 1.25);
             `}
-          center={["x", "y"]}
         />
       </div>
       {showGradient && (
@@ -49,24 +45,18 @@ export const CanvasRevealEffect = ({
   )
 }
 
-interface DotMatrixProps {
-  colors?: number[][]
-  opacities?: number[]
-  totalSize?: number
-  dotSize?: number
-  shader?: string
-  center?: ("x" | "y")[]
-}
-
-const DotMatrix: React.FC<DotMatrixProps> = ({
-  colors = [[0, 0, 0]],
-  opacities = [0.04, 0.04, 0.04, 0.04, 0.04, 0.08, 0.08, 0.08, 0.08, 0.14],
-  totalSize = 4,
-  dotSize = 2,
-  shader = "",
-  center = ["x", "y"],
-}) => {
-  const uniforms = React.useMemo(() => {
+function DotMatrix({
+  colors,
+  opacities,
+  dotSize,
+  shader,
+}: {
+  colors: number[][]
+  opacities: number[]
+  dotSize: number
+  shader: string
+}) {
+  const uniforms = useMemo(() => {
     let colorsArray = [
       colors[0],
       colors[0],
@@ -97,31 +87,20 @@ const DotMatrix: React.FC<DotMatrixProps> = ({
 
     return {
       u_colors: {
-        value: colorsArray.map((color) => [
-          color[0] / 255,
-          color[1] / 255,
-          color[2] / 255,
-        ]),
-        type: "uniform3fv",
+        value: colorsArray.map(
+          ([r, g, b]) => new THREE.Vector3(r / 255, g / 255, b / 255),
+        ),
       },
-      u_opacities: {
-        value: opacities,
-        type: "uniform1fv",
-      },
-      u_total_size: {
-        value: totalSize,
-        type: "uniform1f",
-      },
-      u_dot_size: {
-        value: dotSize,
-        type: "uniform1f",
-      },
+      u_opacities: { value: opacities },
+      u_total_size: { value: 4 },
+      u_dot_size: { value: dotSize },
     }
-  }, [colors, opacities, totalSize, dotSize])
+  }, [colors, opacities, dotSize])
 
   return (
-    <Shader
-      source={`
+    <Canvas className="absolute inset-0 h-full w-full">
+      <ShaderMaterial
+        source={`
         precision mediump float;
         in vec2 fragCoord;
 
@@ -136,21 +115,9 @@ const DotMatrix: React.FC<DotMatrixProps> = ({
         float random(vec2 xy) {
             return fract(tan(distance(xy * PHI, xy) * 0.5) * xy.x);
         }
-        float map(float value, float min1, float max1, float min2, float max2) {
-            return min2 + (value - min1) * (max2 - min2) / (max1 - min1);
-        }
         void main() {
             vec2 st = fragCoord.xy;
-            ${
-              center.includes("x")
-                ? "st.x -= abs(floor((mod(u_resolution.x, u_total_size) - u_dot_size) * 0.5));"
-                : ""
-            }
-            ${
-              center.includes("y")
-                ? "st.y -= abs(floor((mod(u_resolution.y, u_total_size) - u_dot_size) * 0.5));"
-                : ""
-            }
+            st -= abs(floor((mod(u_resolution, u_total_size) - u_dot_size) * 0.5));
       float opacity = step(0.0, st.x);
       opacity *= step(0.0, st.y);
 
@@ -170,97 +137,14 @@ const DotMatrix: React.FC<DotMatrixProps> = ({
       fragColor = vec4(color, opacity);
       fragColor.rgb *= fragColor.a;
         }`}
-      uniforms={uniforms}
-      maxFps={60}
-    />
+        uniforms={uniforms}
+      />
+    </Canvas>
   )
 }
 
-type Uniforms = {
-  [key: string]: {
-    value: number[] | number[][] | number
-    type: string
-  }
-}
-const ShaderMaterial = ({
-  source,
-  uniforms,
-  maxFps = 60,
-}: {
-  source: string
-  hovered?: boolean
-  maxFps?: number
-  uniforms: Uniforms
-}) => {
-  const { size } = useThree()
-  const ref = useRef<THREE.Mesh>(null)
-  const lastFrameTimeRef = useRef(0)
-
-  useFrame(({ clock }) => {
-    if (!ref.current) return
-    const timestamp = clock.getElapsedTime()
-    if (timestamp - lastFrameTimeRef.current < 1 / maxFps) {
-      return
-    }
-    lastFrameTimeRef.current = timestamp
-
-    const material: any = ref.current.material
-    const timeLocation = material.uniforms.u_time
-    timeLocation.value = timestamp
-  })
-
-  const getUniforms = useCallback(() => {
-    const preparedUniforms: any = {}
-
-    for (const uniformName in uniforms) {
-      const uniform: any = uniforms[uniformName]
-
-      switch (uniform.type) {
-        case "uniform1f":
-          preparedUniforms[uniformName] = { value: uniform.value, type: "1f" }
-          break
-        case "uniform3f":
-          preparedUniforms[uniformName] = {
-            value: new THREE.Vector3().fromArray(uniform.value),
-            type: "3f",
-          }
-          break
-        case "uniform1fv":
-          preparedUniforms[uniformName] = { value: uniform.value, type: "1fv" }
-          break
-        case "uniform3fv":
-          preparedUniforms[uniformName] = {
-            value: uniform.value.map((v: number[]) =>
-              new THREE.Vector3().fromArray(v),
-            ),
-            type: "3fv",
-          }
-          break
-        case "uniform2f":
-          preparedUniforms[uniformName] = {
-            value: new THREE.Vector2().fromArray(uniform.value),
-            type: "2f",
-          }
-          break
-        default:
-          console.error(`Invalid uniform type for '${uniformName}'.`)
-          break
-      }
-    }
-
-    preparedUniforms["u_time"] = { value: 0, type: "1f" }
-    preparedUniforms["u_resolution"] = {
-      value: new THREE.Vector2(size.width * 2, size.height * 2),
-    } // Initialize u_resolution
-    return preparedUniforms
-  }, [size.height, size.width, uniforms])
-
-  // Shader material
-  const material = useMemo(() => {
-    const materialObject = new THREE.ShaderMaterial({
-      vertexShader: `
+const vertexShader = `
       precision mediump float;
-      in vec2 coordinates;
       uniform vec2 u_resolution;
       out vec2 fragCoord;
       void main(){
@@ -270,40 +154,50 @@ const ShaderMaterial = ({
         fragCoord = (position.xy + vec2(1.0)) * 0.5 * u_resolution;
         fragCoord.y = u_resolution.y - fragCoord.y;
       }
-      `,
-      fragmentShader: source,
-      uniforms: getUniforms(),
-      glslVersion: THREE.GLSL3,
-      blending: THREE.CustomBlending,
-      blendSrc: THREE.SrcAlphaFactor,
-      blendDst: THREE.OneFactor,
-    })
+`
 
-    return materialObject
-  }, [source, getUniforms])
+function ShaderMaterial({
+  source,
+  uniforms,
+}: {
+  source: string
+  uniforms: Record<string, THREE.IUniform>
+}) {
+  const { width, height } = useThree((state) => state.size)
+  const material = useRef<THREE.ShaderMaterial>(null)
+  const elapsed = useRef(0)
+  const shaderUniforms = useMemo(
+    () => ({
+      ...uniforms,
+      u_time: { value: 0 },
+      u_resolution: { value: new THREE.Vector2(width * 2, height * 2) },
+    }),
+    [uniforms, width, height],
+  )
+
+  useFrame((_, delta) => {
+    elapsed.current += delta
+    if (
+      material.current &&
+      elapsed.current - material.current.uniforms.u_time.value >= 1 / 60
+    ) {
+      material.current.uniforms.u_time.value = elapsed.current
+    }
+  })
 
   return (
-    <mesh ref={ref as any}>
+    <mesh>
       <planeGeometry args={[2, 2]} />
-      <primitive object={material} attach="material" />
+      <shaderMaterial
+        ref={material}
+        vertexShader={vertexShader}
+        fragmentShader={source}
+        uniforms={shaderUniforms}
+        glslVersion={THREE.GLSL3}
+        blending={THREE.CustomBlending}
+        blendSrc={THREE.SrcAlphaFactor}
+        blendDst={THREE.OneFactor}
+      />
     </mesh>
   )
-}
-
-const Shader: React.FC<ShaderProps> = ({ source, uniforms, maxFps = 60 }) => {
-  return (
-    <Canvas className="absolute inset-0 h-full w-full">
-      <ShaderMaterial source={source} uniforms={uniforms} maxFps={maxFps} />
-    </Canvas>
-  )
-}
-interface ShaderProps {
-  source: string
-  uniforms: {
-    [key: string]: {
-      value: number[] | number[][] | number
-      type: string
-    }
-  }
-  maxFps?: number
 }

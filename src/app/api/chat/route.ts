@@ -14,11 +14,13 @@ import { getAllExternalLinks } from "@/lib/utils"
 import { google } from "@ai-sdk/google"
 import {
   convertToModelMessages,
+  createUIMessageStreamResponse,
+  isStepCount,
   smoothStream,
-  stepCountIs,
   streamText,
   tool,
-  UIMessage,
+  toUIMessageStream,
+  type UIMessage,
 } from "ai"
 import z from "zod"
 
@@ -76,8 +78,8 @@ export async function POST(req: Request) {
   const result = streamText({
     model: google("gemini-3-flash-preview"),
     messages: await convertToModelMessages(messages),
-    system: process.env.SYSTEM_PROMPT,
-    stopWhen: stepCountIs(20),
+    instructions: process.env.SYSTEM_PROMPT,
+    stopWhen: isStepCount(20),
     tools: {
       certificatesRetriever: tool({
         description: "Retrieve the certificates",
@@ -137,7 +139,7 @@ export async function POST(req: Request) {
         description: "Send an email from the user",
         inputSchema: z.object({
           recipientEmail: z
-            .string()
+            .email({ pattern: /^[^\s@]+@[^\s@]+\.[^\s@]+$/ })
             .describe(
               "The email address of the sender (must be a valid email format)",
             ),
@@ -145,10 +147,6 @@ export async function POST(req: Request) {
           message: z.string().describe("The message to send"),
         }),
         execute: async (contact, { toolCallId }) => {
-          const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
-          if (!emailRegex.test(contact.recipientEmail)) {
-            throw new Error("Invalid email format")
-          }
           await sendContactEmail(
             contact,
             chatEmailSubmissionId(messages, contact, toolCallId),
@@ -160,5 +158,7 @@ export async function POST(req: Request) {
     experimental_transform: smoothStream(),
   })
 
-  return result.toUIMessageStreamResponse()
+  return createUIMessageStreamResponse({
+    stream: toUIMessageStream({ stream: result.stream }),
+  })
 }

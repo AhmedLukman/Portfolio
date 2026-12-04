@@ -4,7 +4,7 @@ import { RippleButton } from "@/components/ui/Ripple"
 import { useNavigation } from "@/lib/contexts/NavigationContext"
 import { faBars, faXmark } from "@fortawesome/free-solid-svg-icons"
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome"
-import { AnimatePresence, motion } from "framer-motion"
+import { AnimatePresence, motion } from "motion/react"
 import SideNavContent from "./SideNavContent"
 
 const MobileSideNav = () => {

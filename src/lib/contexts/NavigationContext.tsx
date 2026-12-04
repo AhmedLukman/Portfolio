@@ -18,11 +18,11 @@ export const NavigationProvider = ({ children }: PropsWithChildren) => {
   const closeMobileMenu = () => setIsMobileMenuOpen(false)
 
   return (
-    <NavigationContext.Provider
+    <NavigationContext
       value={{ isMobileMenuOpen, setIsMobileMenuOpen, closeMobileMenu }}
     >
       {children}
-    </NavigationContext.Provider>
+    </NavigationContext>
   )
 }
 

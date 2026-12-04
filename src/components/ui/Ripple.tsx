@@ -1,7 +1,7 @@
 "use client"
 
 import { Button, cn, type ButtonProps } from "@heroui/react"
-import { AnimatePresence, LazyMotion, domAnimation, m } from "framer-motion"
+import { AnimatePresence, LazyMotion, domAnimation, m } from "motion/react"
 import Link, { type LinkProps } from "next/link"
 import {
   memo,

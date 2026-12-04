@@ -38,7 +38,7 @@ const Introduction = () => {
       </div>
       <div className="relative h-52 md:h-64 md:basis-1/2">
         <Image
-          priority
+          preload
           fill
           src={ManNearComputerImage}
           alt="Developer sitting on a desk that has a computer"

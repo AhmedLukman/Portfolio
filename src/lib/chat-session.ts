@@ -1,4 +1,4 @@
-import { UIDataTypes, UIMessage, UITools } from "ai"
+import type { UIMessage } from "ai"
 
 const CHAT_STORAGE_KEY = "ai-chat-messages"
 const PROMPT_STORAGE_KEY = "ai-prompt-session"
@@ -7,7 +7,7 @@ const PROMPT_SESSION_DURATION = 24 * 60 * 60 * 1000 // 24 hours
 export const PROMPT_LIMIT = 30
 
 export const saveChatMessages = (
-  messages: UIMessage<unknown, UIDataTypes, UITools>[],
+  messages: UIMessage[],
 ) => {
   try {
     localStorage.setItem(CHAT_STORAGE_KEY, JSON.stringify(messages))
@@ -20,7 +20,7 @@ export const loadChatMessages = () => {
   try {
     const stored = localStorage.getItem(CHAT_STORAGE_KEY)
     return stored
-      ? (JSON.parse(stored) as UIMessage<unknown, UIDataTypes, UITools>[])
+      ? (JSON.parse(stored) as UIMessage[])
       : []
   } catch (error) {
     console.error("Failed to load chat messages:", error)

@@ -1,6 +1,6 @@
 "use client"
 
-import { motion } from "framer-motion"
+import { motion } from "motion/react"
 
 function createPoints() {
   // A fixed seed gives the server and browser the same animated pattern.

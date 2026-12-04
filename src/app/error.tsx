@@ -23,7 +23,7 @@ export default function Error({
         <Image
           src={ImageTemplate}
           className="w-[500px]"
-          priority
+          preload
           alt="Error image illustration"
         />
         <div className="absolute top-1/2 left-1/2 flex -translate-x-1/2 -translate-y-1/2 transform flex-col items-center text-center text-3xl font-bold">

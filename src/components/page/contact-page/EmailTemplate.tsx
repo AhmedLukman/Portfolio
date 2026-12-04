@@ -1,3 +1,4 @@
+import type { ContactEmail } from "@/lib/contact-email"
 import {
   Body,
   Container,
@@ -10,12 +11,9 @@ import {
   Section,
   Tailwind,
   Text,
-} from "@react-email/components"
-import * as React from "react"
+} from "react-email"
 
-export const EmailTemplate: React.FC<
-  Readonly<{ name: string; recipientEmail: string; message: string }>
-> = ({ name, recipientEmail, message }) => {
+export function EmailTemplate({ name, recipientEmail, message }: ContactEmail) {
   const previewText = `New portfolio message from ${name}`
 
   return (

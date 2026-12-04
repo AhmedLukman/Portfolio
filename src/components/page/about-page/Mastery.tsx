@@ -53,7 +53,7 @@ const Mastery = () => {
               <MasteryBody>{description}</MasteryBody>
               <div className="absolute inset-0 z-10 bg-black/60" aria-hidden />
               <Image
-                priority
+                preload
                 fill
                 alt={title}
                 sizes={getSizesByIndex(index)}

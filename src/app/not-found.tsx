@@ -10,7 +10,7 @@ const NotFound = () => {
         <Image
           src={ImageTemplate}
           className="w-[500px]"
-          priority
+          preload
           alt="Error image illustration"
         />
         <div className="absolute top-1/2 left-1/2 flex -translate-x-1/2 -translate-y-1/2 transform flex-col items-center gap-1 text-center text-3xl font-bold">

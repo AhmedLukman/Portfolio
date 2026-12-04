@@ -35,7 +35,7 @@ const ProjectsList = () => {
                     </CardItem>
                     <CardItem translateZ="99" className="group mt-4">
                       <Image
-                        priority
+                        preload
                         src={image}
                         className="h-48 rounded-xl group-hover/card:shadow-xl xl:h-56"
                         alt={title}
