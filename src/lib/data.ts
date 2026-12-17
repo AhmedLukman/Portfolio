@@ -159,7 +159,7 @@ export const PROJECTS: Project[] = [
       site: "https://github.com/AhmedLukman/wekan-cli/releases/latest",
       siteLabel: "Download CLI",
       source: "https://github.com/AhmedLukman/wekan-cli",
-      status: ProjectStatus.pending,
+      status: ProjectStatus.completed,
       startDate: new Date(2026, 7, 21),
     },
     image: WekanCLI,
@@ -199,6 +199,118 @@ export const PROJECTS: Project[] = [
       { name: "GitHub Actions", src: GitHubActions },
     ],
     metrics: [],
+  },
+  {
+    overview: {
+      title: "Portfolio",
+      description:
+        "My personal portfolio website where I showcase my background, diverse skills, achievements, innovative projects and more.",
+      image: Portfolio,
+      site: PORTFOLIO_SITE,
+      source: "https://github.com/AhmedLukman/Portfolio",
+      status: ProjectStatus.completed,
+      startDate: new Date(2025, 0),
+      endDate: new Date(2025, 7),
+    },
+    image: Portfolio,
+    deviceImage: DevicePortfolio,
+    route: "/projects/portfolio",
+    slug: "portfolio",
+    features: [
+      "Responsive and seamless browsing experience across all devices.",
+      "Optimized SEO implementation enhancing online presence.",
+      "Intuitive and user-friendly navigation.",
+      "Contact form functionality and social media links for easy reach.",
+      "Clean, stylish, and visually appealing custom design.",
+      "Professional typography and color schemes enhancing readability.",
+      "Optimized images and assets for fast loading times.",
+      "AI agent that provides helpful answers about me and my profession.",
+    ],
+    caseStudy: [
+      {
+        ...problemCaseStudy,
+        description:
+          "I needed a platform to showcase my diverse technical skills, innovative projects, and professional achievements that highlights my expertise and attracts potential employers or clients.",
+      },
+      {
+        ...solutionCaseStudy,
+        description:
+          "I designed and developed a sleek, modern portfolio website using Next.js for its powerful performance and SEO capabilities, React for a dynamic user interface, UI libraries for beautiful and interactive animations.",
+      },
+      {
+        ...outcomeCaseStudy,
+        description:
+          "The website effectively showcases my skills and projects in a professional and engaging manner. It has received commendations for its performance, intuitive design and smooth navigation, reflecting my attention to detail and commitment to user experience.",
+      },
+    ],
+    techStack: [
+      {
+        name: "Next.js",
+        src: Next,
+      },
+      {
+        name: "React.js",
+        src: React,
+      },
+      {
+        name: "JavaScript",
+        src: JavaScript,
+      },
+      {
+        name: "HTML5",
+        src: HTML5,
+      },
+      {
+        name: "CSS",
+        src: CSS,
+      },
+      {
+        name: "Tailwind CSS",
+        src: Tailwind,
+      },
+      {
+        name: "TypeScript",
+        src: TypeScript,
+      },
+      {
+        name: "Zod",
+        src: Zod,
+      },
+      {
+        name: "AceternityUI",
+        src: AceternityUI,
+      },
+      {
+        name: "HeroUI",
+        src: HeroUI,
+      },
+      {
+        name: "Resend",
+        src: Resend,
+      },
+    ],
+    metrics: [
+      {
+        name: "Performance",
+        icon: faRocket,
+        score: 100,
+      },
+      {
+        name: "Accessibility",
+        icon: faPersonCane,
+        score: 100,
+      },
+      {
+        name: "Best Practices",
+        icon: faMedal,
+        score: 100,
+      },
+      {
+        name: "SEO",
+        icon: faSearch,
+        score: 100,
+      },
+    ],
   },
   {
     overview: {
@@ -402,121 +514,9 @@ export const PROJECTS: Project[] = [
   },
   {
     overview: {
-      title: "Portfolio",
-      description:
-        "My personal portfolio website where I showcase my background, diverse skills, achievements, innovative projects and more.",
-      image: Portfolio,
-      site: PORTFOLIO_SITE,
-      source: "https://github.com/AhmedLukman/Portfolio",
-      status: ProjectStatus.completed,
-      startDate: new Date(2025, 0),
-      endDate: new Date(2025, 7),
-    },
-    image: Portfolio,
-    deviceImage: DevicePortfolio,
-    route: "/projects/portfolio",
-    slug: "portfolio",
-    features: [
-      "Responsive and seamless browsing experience across all devices.",
-      "Optimized SEO implementation enhancing online presence.",
-      "Intuitive and user-friendly navigation.",
-      "Contact form functionality and social media links for easy reach.",
-      "Clean, stylish, and visually appealing custom design.",
-      "Professional typography and color schemes enhancing readability.",
-      "Optimized images and assets for fast loading times.",
-      "AI agent that provides helpful answers about me and my profession.",
-    ],
-    caseStudy: [
-      {
-        ...problemCaseStudy,
-        description:
-          "I needed a platform to showcase my diverse technical skills, innovative projects, and professional achievements that highlights my expertise and attracts potential employers or clients.",
-      },
-      {
-        ...solutionCaseStudy,
-        description:
-          "I designed and developed a sleek, modern portfolio website using Next.js for its powerful performance and SEO capabilities, React for a dynamic user interface, UI libraries for beautiful and interactive animations.",
-      },
-      {
-        ...outcomeCaseStudy,
-        description:
-          "The website effectively showcases my skills and projects in a professional and engaging manner. It has received commendations for its performance, intuitive design and smooth navigation, reflecting my attention to detail and commitment to user experience.",
-      },
-    ],
-    techStack: [
-      {
-        name: "Next.js",
-        src: Next,
-      },
-      {
-        name: "React.js",
-        src: React,
-      },
-      {
-        name: "JavaScript",
-        src: JavaScript,
-      },
-      {
-        name: "HTML5",
-        src: HTML5,
-      },
-      {
-        name: "CSS",
-        src: CSS,
-      },
-      {
-        name: "Tailwind CSS",
-        src: Tailwind,
-      },
-      {
-        name: "TypeScript",
-        src: TypeScript,
-      },
-      {
-        name: "Zod",
-        src: Zod,
-      },
-      {
-        name: "AceternityUI",
-        src: AceternityUI,
-      },
-      {
-        name: "HeroUI",
-        src: HeroUI,
-      },
-      {
-        name: "Resend",
-        src: Resend,
-      },
-    ],
-    metrics: [
-      {
-        name: "Performance",
-        icon: faRocket,
-        score: 100,
-      },
-      {
-        name: "Accessibility",
-        icon: faPersonCane,
-        score: 100,
-      },
-      {
-        name: "Best Practices",
-        icon: faMedal,
-        score: 100,
-      },
-      {
-        name: "SEO",
-        icon: faSearch,
-        score: 100,
-      },
-    ],
-  },
-  {
-    overview: {
       title: "Digital Learning",
       description:
-        "A website meant to inspire a revamp of @ilabafrica's official website. Utilizes Next.js and TypeScript.",
+        "A website meant to inspire a revamp of @ilabafrica's official website.",
       image: DigitalLearning,
       site: "https://digital-learning-ahmedlukman.vercel.app",
       status: ProjectStatus.cancelled,
