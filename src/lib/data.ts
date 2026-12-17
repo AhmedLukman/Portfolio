@@ -516,7 +516,7 @@ export const PROJECTS: Project[] = [
     overview: {
       title: "Digital Learning",
       description:
-        "A website meant to inspire a revamp of @ilabafrica's official website. Utilizes Next.js and TypeScript.",
+        "A website meant to inspire a revamp of @ilabafrica's official website.",
       image: DigitalLearning,
       site: "https://digital-learning-ahmedlukman.vercel.app",
       status: ProjectStatus.cancelled,
