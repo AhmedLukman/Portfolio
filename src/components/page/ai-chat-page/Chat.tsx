@@ -138,10 +138,12 @@ const Chat = ({
 
   return (
     <div className="flex h-full w-full flex-col justify-between py-10 text-white xl:py-12">
-      {messages.length === 0 ? (
+      {messages.length > 0 ? (
+        <ChatMessages messages={messages} status={status} />
+      ) : isPromptSessionLoaded ? (
         children
       ) : (
-        <ChatMessages messages={messages} status={status} />
+        <ChatLoading />
       )}
       <div className="space-y-4">
         {messages.length > 0 && status === "ready" && (
