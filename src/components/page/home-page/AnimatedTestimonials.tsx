@@ -3,15 +3,14 @@
 import { RippleButton } from "@/components/ui/Ripple"
 import { faArrowLeft, faArrowRight } from "@fortawesome/free-solid-svg-icons"
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome"
-import { AnimatePresence, motion } from "motion/react"
-import Image, { StaticImageData } from "next/image"
-import { useCallback, useEffect, useState } from "react"
+import { motion, useReducedMotion } from "motion/react"
+import { type ReactNode, useCallback, useEffect, useState } from "react"
+import { useInView } from "react-intersection-observer"
 
 type Testimonial = {
   quote: string
-  name: string
-  designation: string
-  src: StaticImageData
+  author: ReactNode
+  portrait: ReactNode
 }
 
 const testimonialButtonClassName =
@@ -25,6 +24,9 @@ export const AnimatedTestimonials = ({
   autoplay?: boolean
 }) => {
   const [active, setActive] = useState(0)
+  const { ref, inView } = useInView({ triggerOnce: !autoplay })
+  const reduceMotion = useReducedMotion()
+  const shouldAnimate = inView && !reduceMotion
 
   const handleNext = useCallback(() => {
     setActive((prev) => (prev + 1) % testimonials.length)
@@ -39,11 +41,11 @@ export const AnimatedTestimonials = ({
   }
 
   useEffect(() => {
-    if (autoplay) {
+    if (autoplay && shouldAnimate) {
       const interval = setInterval(handleNext, 5000)
       return () => clearInterval(interval)
     }
-  }, [autoplay, handleNext])
+  }, [autoplay, handleNext, shouldAnimate])
 
   const getRotateY = (index: number) => {
     // Use a deterministic pattern based on index
@@ -52,131 +54,109 @@ export const AnimatedTestimonials = ({
   }
 
   return (
-    <div className="mx-auto max-w-sm px-4 antialiased sm:max-w-none md:max-w-4xl md:px-8 lg:px-12">
-      <div className="relative grid grid-cols-1 gap-20 sm:grid-cols-2">
-        <div>
-          <div className="relative h-80 w-full">
-            <AnimatePresence>
-              {testimonials.map((testimonial, index) => (
-                <motion.div
-                  key={testimonial.quote}
-                  initial={{
-                    opacity: 0,
-                    scale: 0.9,
-                    z: -100,
-                    rotate: getRotateY(index),
-                  }}
-                  animate={{
-                    opacity: isActive(index) ? 1 : 0.7,
-                    scale: isActive(index) ? 1 : 0.95,
-                    z: isActive(index) ? 0 : -100,
-                    rotate: isActive(index) ? 0 : getRotateY(index),
-                    zIndex: isActive(index)
-                      ? 999
-                      : testimonials.length + 2 - index,
-                    y: isActive(index) ? [0, -80, 0] : 0,
-                  }}
-                  exit={{
-                    opacity: 0,
-                    scale: 0.9,
-                    z: 100,
-                    rotate: getRotateY(index),
-                  }}
-                  transition={{
-                    duration: 0.4,
-                    ease: "easeInOut",
-                  }}
-                  className="absolute inset-0 origin-bottom"
-                >
-                  <Image
-                    src={testimonial.src}
-                    alt={testimonial.name}
-                    draggable={false}
-                    fill
-                    className="rounded-3xl object-cover object-top"
-                    preload={index === 0}
-                  />
-                </motion.div>
-              ))}
-            </AnimatePresence>
-          </div>
-        </div>
-        <div className="flex flex-col justify-between py-4">
+    <div ref={ref} className="relative grid grid-cols-1 gap-20 sm:grid-cols-2">
+      <div className="relative h-80 w-full">
+        {testimonials.map((testimonial, index) => (
           <motion.div
-            key={active}
-            initial={{
-              y: 20,
-              opacity: 0,
-            }}
+            key={`${testimonial.quote}-${shouldAnimate}`}
+            initial={
+              shouldAnimate && {
+                opacity: 0,
+                scale: 0.9,
+                z: -100,
+                rotate: getRotateY(index),
+              }
+            }
             animate={{
-              y: 0,
-              opacity: 1,
-            }}
-            exit={{
-              y: -20,
-              opacity: 0,
+              opacity: isActive(index) ? 1 : 0.7,
+              scale: isActive(index) ? 1 : 0.95,
+              z: isActive(index) ? 0 : -100,
+              rotate: isActive(index) ? 0 : getRotateY(index),
+              zIndex: isActive(index) ? 999 : testimonials.length + 2 - index,
+              y: shouldAnimate && isActive(index) ? [0, -80, 0] : 0,
             }}
             transition={{
-              duration: 0.2,
+              duration: shouldAnimate ? 0.4 : 0,
               ease: "easeInOut",
             }}
+            className="absolute inset-0 origin-bottom"
           >
-            <h3 className="inline-block purple-gradient! text-xl font-bold">
-              {testimonials[active].name}
-            </h3>
-            <p className="text-sm">{testimonials[active].designation}</p>
-            <motion.p className="mt-8">
-              {testimonials[active].quote.split(" ").map((word, index) => (
-                <motion.span
-                  key={index}
-                  initial={{
-                    filter: "blur(10px)",
-                    opacity: 0,
-                    y: 5,
-                  }}
-                  animate={{
-                    filter: "blur(0px)",
-                    opacity: 1,
-                    y: 0,
-                  }}
-                  transition={{
-                    duration: 0.2,
-                    ease: "easeInOut",
-                    delay: 0.02 * index,
-                  }}
-                  className="inline-block"
-                >
-                  {word}&nbsp;
-                </motion.span>
-              ))}
-            </motion.p>
+            {testimonial.portrait}
           </motion.div>
-          <div className="flex justify-center gap-4 pt-12 sm:justify-start md:pt-5">
-            <RippleButton
-              onPress={handlePrev}
-              aria-label="Previous testimonial"
-              isIconOnly
-              variant="tertiary"
-              className={testimonialButtonClassName}
-            >
-              <FontAwesomeIcon
-                icon={faArrowLeft}
-                className="transition-transform duration-300 group-hover/button:rotate-12"
-              />
-            </RippleButton>
-            <RippleButton
-              isIconOnly
-              onPress={handleNext}
-              aria-label="Next testimonial"
-              variant="tertiary"
-              className={testimonialButtonClassName}
-            >
-              <FontAwesomeIcon
-                icon={faArrowRight}
-                className="transition-transform duration-300 group-hover/button:-rotate-12"
-              />
-            </RippleButton>
-          </div>
+        ))}
+      </div>
+      <div className="flex flex-col justify-between py-4">
+        <motion.div
+          key={`${active}-${shouldAnimate}`}
+          initial={
+            shouldAnimate && {
+              y: 20,
+              opacity: 0,
+            }
+          }
+          animate={{
+            y: 0,
+            opacity: 1,
+          }}
+          transition={{
+            duration: shouldAnimate ? 0.2 : 0,
+            ease: "easeInOut",
+          }}
+        >
+          {testimonials[active].author}
+          <p className="mt-8">
+            {shouldAnimate
+              ? testimonials[active].quote.split(" ").map((word, index) => (
+                  <motion.span
+                    key={index}
+                    initial={{
+                      filter: "blur(10px)",
+                      opacity: 0,
+                      y: 5,
+                    }}
+                    animate={{
+                      filter: "blur(0px)",
+                      opacity: 1,
+                      y: 0,
+                    }}
+                    transition={{
+                      duration: 0.2,
+                      ease: "easeInOut",
+                      delay: 0.02 * index,
+                    }}
+                    className="inline-block"
+                  >
+                    {word}&nbsp;
+                  </motion.span>
+                ))
+              : testimonials[active].quote}
+          </p>
+        </motion.div>
+        <div className="flex justify-center gap-4 pt-12 sm:justify-start md:pt-5">
+          <RippleButton
+            onPress={handlePrev}
+            aria-label="Previous testimonial"
+            isIconOnly
+            variant="tertiary"
+            className={testimonialButtonClassName}
+          >
+            <FontAwesomeIcon
+              icon={faArrowLeft}
+              className="transition-transform duration-300 group-hover/button:rotate-12"
+            />
+          </RippleButton>
+          <RippleButton
+            isIconOnly
+            onPress={handleNext}
+            aria-label="Next testimonial"
+            variant="tertiary"
+            className={testimonialButtonClassName}
+          >
+            <FontAwesomeIcon
+              icon={faArrowRight}
+              className="transition-transform duration-300 group-hover/button:-rotate-12"
+            />
+          </RippleButton>
         </div>
       </div>
     </div>

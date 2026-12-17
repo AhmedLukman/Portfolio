@@ -4,13 +4,13 @@ import { Analytics } from "@vercel/analytics/next"
 import { SpeedInsights } from "@vercel/speed-insights/next"
 import type { Metadata } from "next"
 import { Poppins } from "next/font/google"
+import { BackgroundBeams } from "../components/ui/BackgroundBeams"
 import Footer from "../components/ui/Footer"
 import SideNav from "../components/ui/side-nav/SideNav"
-import BackgroundBeamsWrapper from "../components/wrappers/BackgroundBeamsWrapper"
 import PersonSchema from "../lib/schemas/PersonSchema"
 import WebsiteSchema from "../lib/schemas/WebsiteSchema"
 import "./globals.css"
-import { Providers } from "./providers"
+import { ToastProvider } from "./providers"
 
 export const metadata: Metadata = {
   title: "Ahmed Lukman | Full Stack Developer",
@@ -36,16 +36,15 @@ export default function RootLayout({
       >
         <PersonSchema />
         <WebsiteSchema />
-        <Providers>
-          <div className="lg:flex">
-            <SideNav />
-            <div className="relative z-10 flex h-screen basis-10/12 flex-col justify-between overflow-x-hidden overflow-y-auto">
-              <main className="grow">{children}</main>
-              <Footer />
-            </div>
+        <ToastProvider />
+        <div className="lg:flex">
+          <SideNav />
+          <div className="relative z-10 flex h-screen basis-10/12 flex-col justify-between overflow-x-hidden overflow-y-auto">
+            <main className="grow">{children}</main>
+            <Footer />
           </div>
-          <BackgroundBeamsWrapper />
-        </Providers>
+        </div>
+        <BackgroundBeams />
         <SpeedInsights />
         <Analytics />
       </body>

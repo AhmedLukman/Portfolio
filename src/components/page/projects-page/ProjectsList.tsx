@@ -1,7 +1,7 @@
+import IntentLink from "@/components/ui/IntentLink"
 import SectionWrapper from "@/components/wrappers/SectionWrapper"
 import { PROJECTS } from "@/lib/data"
 import Image from "next/image"
-import Link from "next/link"
 import ItemWrapper from "../../wrappers/ItemWrapper"
 import { CardBody, CardContainer, CardItem } from "./3DCard"
 import StatusIcon from "./StatusIcon"
@@ -18,7 +18,7 @@ const ProjectsList = () => {
             <ItemWrapper key={title} index={index}>
               <CardContainer>
                 <CardBody className="group/card relative h-auto w-84 rounded-xl border border-white/10 p-6 shadow-[0_8px_16px_rgb(0_0_0/0.3)] xl:w-104">
-                  <Link href={route} className="block">
+                  <IntentLink href={route} className="block">
                     <CardItem
                       translateZ="70"
                       className="flex w-full items-center justify-between text-xl font-bold text-slate-200"
@@ -35,13 +35,15 @@ const ProjectsList = () => {
                     </CardItem>
                     <CardItem translateZ="99" className="group mt-4">
                       <Image
-                        preload
+                        loading={index < 2 ? "eager" : "lazy"}
+                        fetchPriority={index < 2 ? "high" : "auto"}
+                        sizes="(min-width: 1280px) 366px, 286px"
                         src={image}
                         className="h-48 rounded-xl group-hover/card:shadow-xl xl:h-56"
                         alt={title}
                       />
                     </CardItem>
-                  </Link>
+                  </IntentLink>
                 </CardBody>
               </CardContainer>
             </ItemWrapper>

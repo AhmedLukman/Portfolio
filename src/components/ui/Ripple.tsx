@@ -2,7 +2,8 @@
 
 import { Button, cn, type ButtonProps } from "@heroui/react"
 import { AnimatePresence, LazyMotion, domAnimation, m } from "motion/react"
-import Link, { type LinkProps } from "next/link"
+import type { LinkProps } from "next/link"
+import IntentLink from "./IntentLink"
 import {
   memo,
   type AnchorHTMLAttributes,
@@ -252,7 +253,7 @@ export const RippleLink = ({
 
   return (
     <LazyMotion features={domAnimation}>
-      <Link
+      <IntentLink
         aria-disabled={disabled || undefined}
         className={cn("relative overflow-hidden", className)}
         onClick={(event) => {
@@ -270,7 +271,7 @@ export const RippleLink = ({
       >
         {children}
         <Ripple color={rippleColor} ripples={ripples} onClear={onClear} />
-      </Link>
+      </IntentLink>
     </LazyMotion>
   )
 }

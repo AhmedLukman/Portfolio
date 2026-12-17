@@ -2,7 +2,6 @@
 import { MovingBorder } from "@/components/ui/MovingBorder"
 import { RippleSurface } from "@/components/ui/Ripple"
 import { cn } from "@heroui/react"
-import Link from "next/link"
 import type { ReactNode } from "react"
 
 export function BorderButton({
@@ -23,7 +22,7 @@ export function BorderButton({
   file: string
 }) {
   return (
-    <Link
+    <a
       href={`/assets/files/${file}`}
       download={file}
       className={cn(
@@ -59,6 +58,6 @@ export function BorderButton({
       >
         {children}
       </RippleSurface>
-    </Link>
+    </a>
   )
 }

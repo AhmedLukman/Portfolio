@@ -1,6 +1,5 @@
 import SectionHeader from "@/components/wrappers/SectionHeader"
 import { Project } from "@/lib/types"
-import { CanvasRevealEffect } from "./CanvasRevealEffect"
 import CaseStudyCard from "./CaseStudyCard"
 
 const CaseStudy = ({ project: { caseStudy } }: { project: Project }) => {
@@ -14,14 +13,8 @@ const CaseStudy = ({ project: { caseStudy } }: { project: Project }) => {
             icon={study.icon}
             title={study.title}
             description={study.description}
-          >
-            <CanvasRevealEffect
-              animationSpeed={4}
-              containerClassName="rounded-3xl overflow-hidden"
-              colors={study.colors}
-              dotSize={2}
-            />
-          </CaseStudyCard>
+            colors={study.colors}
+          />
         ))}
       </div>
     </section>

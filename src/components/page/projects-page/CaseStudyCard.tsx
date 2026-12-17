@@ -1,21 +1,22 @@
 "use client"
 
-import type { IconDefinition } from "@fortawesome/free-solid-svg-icons"
+import type { Project } from "@/lib/types"
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome"
 import { useReducedMotion } from "motion/react"
-import { useState, type ReactNode } from "react"
+import dynamic from "next/dynamic"
+import { useState } from "react"
+
+const CanvasRevealEffect = dynamic(
+  () => import("./CanvasRevealEffect").then((mod) => mod.CanvasRevealEffect),
+  { ssr: false },
+)
 
 const CaseStudyCard = ({
   title,
-  children,
+  colors,
   icon,
   description,
-}: {
-  title: string
-  children: ReactNode
-  icon: IconDefinition
-  description: string
-}) => {
+}: Project["caseStudy"][number]) => {
   const [hovered, setHovered] = useState(false)
   const reduceMotion = useReducedMotion()
 
@@ -30,7 +31,12 @@ const CaseStudyCard = ({
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 opacity-30"
         >
-          {children}
+          <CanvasRevealEffect
+            animationSpeed={4}
+            containerClassName="rounded-3xl overflow-hidden"
+            colors={colors}
+            dotSize={2}
+          />
         </div>
       )}
       <div className="relative">

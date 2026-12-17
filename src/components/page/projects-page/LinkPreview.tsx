@@ -7,9 +7,8 @@ import {
   useMotionValue,
   useSpring,
 } from "motion/react"
-import Image, { getImageProps } from "next/image"
+import Image from "next/image"
 import React from "react"
-import { preload } from "react-dom"
 
 type Props = {
   children: React.ReactNode
@@ -36,13 +35,6 @@ export const LinkPreview = ({ children, url, className }: Props) => {
     width,
     height,
   }
-  const { props } = getImageProps({ ...thumbnail, alt: "preview image" })
-  preload(props.src, {
-    as: "image",
-    imageSrcSet: props.srcSet,
-    imageSizes: props.sizes,
-    fetchPriority: "low",
-  })
   const [isOpen, setOpen] = React.useState(false)
 
   const springConfig = { stiffness: 100, damping: 15 }
@@ -107,7 +99,7 @@ export const LinkPreview = ({ children, url, className }: Props) => {
               >
                 <Image
                   {...thumbnail}
-                  alt={props.alt}
+                  alt="preview image"
                   loading="eager"
                   className="rounded-lg"
                 />

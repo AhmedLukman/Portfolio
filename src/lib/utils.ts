@@ -15,10 +15,6 @@ export const convertDate = (date: Date): string => {
   return date.toLocaleDateString("en-US", options)
 }
 
-export const getExternalLinkProps = (isExternal: boolean) => {
-  return isExternal ? { target: "_blank", rel: "noopener noreferrer" } : {}
-}
-
 export const getAllExternalLinks = () => {
   return [
     ...SOCIAL_LINKS.map((link) => link.path),

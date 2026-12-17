@@ -9,33 +9,35 @@ import {
   saveChatMessages,
   savePromptSession,
 } from "@/lib/chat-session"
-import { PAGE_LINKS } from "@/lib/constants"
-import { CERTIFICATIONS } from "@/lib/data"
-import { getAllExternalLinks } from "@/lib/utils"
 import { useChat } from "@ai-sdk/react"
 import { Spinner, toast } from "@heroui/react"
+import dynamic from "next/dynamic"
 import { useRouter } from "next/navigation"
-import { useEffect, useState } from "react"
+import { type ReactNode, useEffect, useState } from "react"
 import { z } from "zod"
-import ChatIntroduction from "./ChatIntroduction"
-import ChatMessages from "./ChatMessages"
 
-const NavigatorInputSchema = z.object({
-  route: z.enum(PAGE_LINKS.map((link) => link.path)),
+const ChatLoading = () => (
+  <div className="flex h-full w-full items-center justify-center">
+    <Spinner size="lg" />
+  </div>
+)
+
+const ChatMessages = dynamic(() => import("./ChatMessages"), {
+  loading: ChatLoading,
 })
 
-const ExternalLinkInputSchema = z.object({
-  link: z.enum(getAllExternalLinks()),
-})
-
-const CertificateDownloaderInputSchema = z.object({
-  fileName: z.enum(CERTIFICATIONS.map((cert) => cert.file)),
-})
-
-const Chat = () => {
+const Chat = ({
+  children,
+  routes,
+  externalLinks,
+  certificateFiles,
+}: {
+  children: ReactNode
+  routes: string[]
+  externalLinks: string[]
+  certificateFiles: string[]
+}) => {
   const router = useRouter()
-  const [input, setInput] = useState("")
-  const [isLoaded, setIsLoaded] = useState(false)
   const [promptsRemaining, setPromptsRemaining] = useState<number | undefined>(
     undefined,
   )
@@ -45,7 +47,7 @@ const Chat = () => {
   const { messages, sendMessage, status, error, setMessages } = useChat({
     onToolCall: async ({ toolCall: { toolName, input } }) => {
       if (toolName === "navigator") {
-        const result = NavigatorInputSchema.safeParse(input)
+        const result = z.object({ route: z.enum(routes) }).safeParse(input)
         if (!result.success) {
           console.error(`Invalid navigator input:`, result.error)
           toast.danger("Navigation failed: Invalid route", { indicator: null })
@@ -56,7 +58,9 @@ const Chat = () => {
         router.push(route)
         toast.info(`Navigated to ${route}`, { indicator: null })
       } else if (toolName === "externalLinkOpener") {
-        const result = ExternalLinkInputSchema.safeParse(input)
+        const result = z
+          .object({ link: z.enum(externalLinks) })
+          .safeParse(input)
         if (!result.success) {
           console.error(`Invalid external link input:`, result.error)
           toast.danger("Failed to open link: Invalid URL", { indicator: null })
@@ -67,7 +71,9 @@ const Chat = () => {
         window.open(link, "_blank", "noopener,noreferrer")
         toast.info(`Opened ${link}`, { indicator: null })
       } else if (toolName === "certificateDownloader") {
-        const result = CertificateDownloaderInputSchema.safeParse(input)
+        const result = z
+          .object({ fileName: z.enum(certificateFiles) })
+          .safeParse(input)
         if (!result.success) {
           console.error(`Invalid certificate downloader input:`, result.error)
           toast.danger("Download failed: Invalid filename", { indicator: null })
@@ -103,20 +109,15 @@ const Chat = () => {
     if (savedMessages.length > 0) {
       setMessages(savedMessages)
     }
-    queueMicrotask(() => setIsLoaded(true))
-  }, [setMessages])
-
-  // Load prompt session on mount
-  useEffect(() => {
     queueMicrotask(() => setPromptsRemaining(loadPromptSession()))
-  }, [])
+  }, [setMessages])
 
   // Save messages to localStorage whenever response has been received
   useEffect(() => {
-    if (isLoaded && status === "ready") {
+    if (isPromptSessionLoaded && status === "ready") {
       saveChatMessages(messages)
     }
-  }, [messages, status, isLoaded])
+  }, [messages, status, isPromptSessionLoaded])
 
   useEffect(() => {
     if (error) console.error(error)
@@ -137,13 +138,9 @@ const Chat = () => {
 
   return (
     <div className="flex h-full w-full flex-col justify-between py-10 text-white xl:py-12">
-      {messages.length === 0 && isLoaded && <ChatIntroduction />}
-      {!isLoaded && (
-        <div className="flex h-full w-full items-center justify-center">
-          <Spinner size="lg" />
-        </div>
-      )}
-      {messages.length > 0 && (
+      {messages.length === 0 ? (
+        children
+      ) : (
         <ChatMessages messages={messages} status={status} />
       )}
       <div className="space-y-4">
@@ -160,15 +157,13 @@ const Chat = () => {
         <PlaceholdersAndVanishInput
           placeholders={placeholders}
           status={status}
-          onSubmitAction={(e) => {
-            e.preventDefault()
+          onSubmitAction={(input) => {
             if (!isPromptSessionLoaded) return
 
             if (promptsRemaining <= 0) {
-              toast.danger(
-                "Prompt limit reached. Try again later.",
-                { indicator: null },
-              )
+              toast.danger("Prompt limit reached. Try again later.", {
+                indicator: null,
+              })
               return
             }
 
@@ -177,10 +172,6 @@ const Chat = () => {
             savePromptSession(newCount)
 
             sendMessage({ text: input })
-            setInput("")
-          }}
-          onChangeAction={(e) => {
-            setInput(e.currentTarget.value)
           }}
         />
         <p className="text-center text-xs text-gray-500">

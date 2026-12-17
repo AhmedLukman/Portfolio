@@ -1,7 +1,7 @@
+import IntentLink from "@/components/ui/IntentLink"
 import { faMedal } from "@fortawesome/free-solid-svg-icons"
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome"
 import Image from "next/image"
-import Link from "next/link"
 import ManNearComputerImage from "public/assets/images/man-near-computer.svg"
 import SectionWrapper from "../../wrappers/SectionWrapper"
 
@@ -18,19 +18,16 @@ const Introduction = () => {
           with a distinguished Diploma in Business Information Technology{" "}
           <FontAwesomeIcon icon={faMedal} /> Beyond academic excellence, I
           possess a rich tapestry of{" "}
-          <Link
+          <IntentLink
             href="/about#certifications"
             className={introLinkClassName}
           >
             certifications
-          </Link>{" "}
+          </IntentLink>{" "}
           from top-tier courses and boot-camps, alongside{" "}
-          <Link
-            href="/about#recognition"
-            className={introLinkClassName}
-          >
+          <IntentLink href="/about#recognition" className={introLinkClassName}>
             recognition
-          </Link>{" "}
+          </IntentLink>{" "}
           in various platforms, including national media. My unwavering
           dedication to mastering new skills and solving complex problems fuels
           my passion for programming, making me an ideal candidate anywhere.

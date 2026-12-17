@@ -1,20 +1,19 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
 "use client"
 
 import { Button, cn } from "@heroui/react"
-import { ChatStatus } from "ai"
+import type { ChatStatus } from "ai"
 import { AnimatePresence, motion } from "motion/react"
 import { useCallback, useEffect, useRef, useState } from "react"
 
+type Particle = { x: number; y: number; r: number; color: string }
+
 export function PlaceholdersAndVanishInput({
   placeholders,
-  onChangeAction,
   onSubmitAction,
   status,
 }: {
   placeholders: string[]
-  onChangeAction: (e: React.ChangeEvent<HTMLInputElement>) => void
-  onSubmitAction: (e: React.SubmitEvent<HTMLFormElement>) => void
+  onSubmitAction: (input: string) => void
   status: ChatStatus
 }) {
   const [currentPlaceholder, setCurrentPlaceholder] = useState(0)
@@ -42,27 +41,35 @@ export function PlaceholdersAndVanishInput({
     return () => {
       if (intervalRef.current) {
         clearInterval(intervalRef.current)
+        intervalRef.current = null
       }
       document.removeEventListener("visibilitychange", handleVisibilityChange)
     }
-  }, [handleVisibilityChange, placeholders, startAnimation])
+  }, [handleVisibilityChange, startAnimation])
 
   const canvasRef = useRef<HTMLCanvasElement>(null)
-  const newDataRef = useRef<any[]>([])
   const inputRef = useRef<HTMLInputElement>(null)
   const [value, setValue] = useState("")
   const [animating, setAnimating] = useState(false)
 
-  const draw = useCallback(() => {
-    if (!inputRef.current) return
-    const canvas = canvasRef.current
-    if (!canvas) return
-    const ctx = canvas.getContext("2d")
-    if (!ctx) return
+  const isSubmitDisabled =
+    !value || animating || status === "streaming" || status === "submitted"
 
-    canvas.width = 800
-    canvas.height = 800
-    ctx.clearRect(0, 0, 800, 800)
+  const handleSubmit = (e: React.SubmitEvent<HTMLFormElement>) => {
+    e.preventDefault()
+    if (isSubmitDisabled) return
+    onSubmitAction(value)
+
+    const canvas = canvasRef.current
+    const ctx = canvas?.getContext("2d")
+    if (!canvas || !ctx || !inputRef.current) {
+      setValue("")
+      return
+    }
+
+    // Only sample the single line of text when the vanish effect starts.
+    const { width, height } = canvas
+    ctx.clearRect(0, 0, width, height)
     const computedStyles = getComputedStyle(inputRef.current)
 
     const fontSize = parseFloat(computedStyles.getPropertyValue("font-size"))
@@ -71,131 +78,56 @@ export function PlaceholdersAndVanishInput({
     ctx.fillStyle = headingColor
     ctx.fillText(value, 16, 40)
 
-    const imageData = ctx.getImageData(0, 0, 800, 800)
-    const pixelData = imageData.data
-    const newData: any[] = []
-
-    for (let t = 0; t < 800; t++) {
-      const i = 4 * t * 800
-      for (let n = 0; n < 800; n++) {
-        const e = i + 4 * n
-        if (
-          pixelData[e] !== 0 &&
-          pixelData[e + 1] !== 0 &&
-          pixelData[e + 2] !== 0
-        ) {
-          newData.push({
-            x: n,
-            y: t,
-            color: [
-              pixelData[e],
-              pixelData[e + 1],
-              pixelData[e + 2],
-              pixelData[e + 3],
-            ],
-          })
-        }
-      }
-    }
-
-    newDataRef.current = newData.map(({ x, y, color }) => ({
-      x,
-      y,
-      r: 1,
-      color: `rgba(${color[0]}, ${color[1]}, ${color[2]}, ${color[3]})`,
-    }))
-  }, [value])
-
-  useEffect(() => {
-    draw()
-  }, [value, draw])
-
-  const animate = (start: number) => {
-    const animateFrame = (pos: number = 0) => {
-      requestAnimationFrame(() => {
-        const newArr = []
-        for (let i = 0; i < newDataRef.current.length; i++) {
-          const current = newDataRef.current[i]
-          if (current.x < pos) {
-            newArr.push(current)
-          } else {
-            if (current.r <= 0) {
-              current.r = 0
-              continue
-            }
-            current.x += Math.random() > 0.5 ? 1 : -1
-            current.y += Math.random() > 0.5 ? 1 : -1
-            current.r -= 0.05 * Math.random()
-            newArr.push(current)
-          }
-        }
-        newDataRef.current = newArr
-        const ctx = canvasRef.current?.getContext("2d")
-        if (ctx) {
-          ctx.clearRect(pos, 0, 800, 800)
-          newDataRef.current.forEach((t) => {
-            const { x: n, y: i, r: s, color: color } = t
-            if (n > pos) {
-              ctx.beginPath()
-              ctx.rect(n, i, s, s)
-              ctx.fillStyle = color
-              ctx.strokeStyle = color
-              ctx.stroke()
-            }
-          })
-        }
-        if (newDataRef.current.length > 0) {
-          animateFrame(pos - 8)
-        } else {
-          setValue("")
-          setAnimating(false)
-        }
+    const pixels = ctx.getImageData(0, 0, width, height).data
+    const particles: Particle[] = []
+    let pos = 0
+    for (let i = 0; i < pixels.length; i += 4) {
+      if (!pixels[i + 3]) continue
+      const x = (i / 4) % width
+      pos = Math.max(pos, x)
+      particles.push({
+        x,
+        y: Math.floor(i / 4 / width),
+        r: 1,
+        color: `rgba(${pixels[i]}, ${pixels[i + 1]}, ${pixels[i + 2]}, ${pixels[i + 3]})`,
       })
     }
-    animateFrame(start)
-  }
 
-  const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
-    if (
-      e.key === "Enter" &&
-      !animating &&
-      status === "ready" &&
-      inputRef.current &&
-      inputRef.current.value.trim().length > 0
-    ) {
-      vanishAndSubmit()
-    }
-  }
-
-  const vanishAndSubmit = () => {
     setAnimating(true)
-    draw()
-
-    const value = inputRef.current?.value || ""
-    if (value && inputRef.current) {
-      const maxX = newDataRef.current.reduce(
-        (prev, current) => (current.x > prev ? current.x : prev),
-        0,
-      )
-      animate(maxX)
+    const animateFrame = () => {
+      if (!canvasRef.current) return
+      ctx.clearRect(pos, 0, width, height)
+      let remaining = 0
+      for (const particle of particles) {
+        if (particle.x >= pos) {
+          if (particle.r <= 0) continue
+          particle.x += Math.random() > 0.5 ? 1 : -1
+          particle.y += Math.random() > 0.5 ? 1 : -1
+          particle.r -= 0.05 * Math.random()
+          if (particle.x > pos) {
+            ctx.strokeStyle = particle.color
+            ctx.strokeRect(particle.x, particle.y, particle.r, particle.r)
+          }
+        }
+        particles[remaining++] = particle
+      }
+      particles.length = remaining
+      if (remaining > 0) {
+        pos -= 8
+        requestAnimationFrame(animateFrame)
+      } else {
+        setValue("")
+        setAnimating(false)
+      }
     }
-  }
-
-  const handleSubmit = (e: React.SubmitEvent<HTMLFormElement>) => {
-    e.preventDefault()
-    onSubmitAction(e)
-    vanishAndSubmit()
+    requestAnimationFrame(animateFrame)
   }
 
   const handleInput = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (animating) return
 
     setValue(e.currentTarget.value)
-    onChangeAction(e)
   }
-
-  const isSubmitDisabled =
-    !value || status === "streaming" || status === "submitted"
 
   return (
     <form
@@ -216,6 +148,8 @@ export function PlaceholdersAndVanishInput({
         <div className="absolute inset-0 rounded-2xl bg-gradient-to-r from-blue-500/5 via-purple-500/5 to-pink-500/5" />
 
         <canvas
+          width={800}
+          height={80}
           className={cn(
             "pointer-events-none absolute top-[20%] left-2 origin-top-left scale-50 transform pr-20 text-base sm:left-8",
             !animating ? "opacity-0" : "opacity-100",
@@ -224,7 +158,6 @@ export function PlaceholdersAndVanishInput({
         />
         <input
           onChange={handleInput}
-          onKeyDown={handleKeyDown}
           ref={inputRef}
           value={value}
           type="text"

@@ -1,7 +1,8 @@
 "use client"
 import { cn } from "@heroui/react"
-import { AnimatePresence, motion } from "motion/react"
-import { useCallback, useEffect, useState } from "react"
+import { AnimatePresence, motion, useReducedMotion } from "motion/react"
+import { useEffect, useState } from "react"
+import { useInView } from "react-intersection-observer"
 
 export const FlipWords = ({
   words,
@@ -12,85 +13,89 @@ export const FlipWords = ({
   duration?: number
   className?: string
 }) => {
-  const [currentWord, setCurrentWord] = useState(words[0])
-  const [isAnimating, setIsAnimating] = useState<boolean>(false)
-
-  const startAnimation = useCallback(() => {
-    const word = words[words.indexOf(currentWord) + 1] || words[0]
-    setCurrentWord(word)
-    setIsAnimating(true)
-  }, [currentWord, words])
+  const { ref, inView } = useInView()
+  const reduceMotion = useReducedMotion()
+  const [index, setIndex] = useState(0)
+  const currentWord = words[index] ?? words[0]
+  const shouldAnimate = inView && !reduceMotion && words.length > 1
 
   useEffect(() => {
-    if (!isAnimating)
-      setTimeout(() => {
-        startAnimation()
-      }, duration)
-  }, [isAnimating, duration, startAnimation])
+    if (!shouldAnimate) return
+
+    const interval = setInterval(() => {
+      setIndex((prev) => (prev + 1) % words.length)
+    }, duration)
+    return () => clearInterval(interval)
+  }, [duration, shouldAnimate, words.length])
 
   return (
-    <AnimatePresence
-      onExitComplete={() => {
-        setIsAnimating(false)
-      }}
+    <span
+      ref={ref}
+      className={cn(
+        "relative z-10 inline-block text-left text-heading",
+        className,
+      )}
     >
-      <motion.span
-        initial={{
-          opacity: 0,
-          y: 10,
-        }}
-        animate={{
-          opacity: 1,
-          y: 0,
-        }}
-        transition={{
-          type: "spring",
-          stiffness: 100,
-          damping: 10,
-        }}
-        exit={{
-          opacity: 0,
-          y: -40,
-          x: 40,
-          filter: "blur(8px)",
-          scale: 2,
-          position: "absolute",
-        }}
-        className={cn(
-          "relative z-10 inline-block text-left text-heading",
-          className,
-        )}
-        key={currentWord}
-      >
-        {currentWord.split(" ").map((word, wordIndex) => (
+      {shouldAnimate ? (
+        <AnimatePresence>
           <motion.span
-            key={word + wordIndex}
-            initial={{ opacity: 0, y: 10, filter: "blur(8px)" }}
-            animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-            transition={{
-              delay: wordIndex * 0.3,
-              duration: 0.3,
+            initial={{
+              opacity: 0,
+              y: 10,
             }}
-            className="inline-block whitespace-nowrap"
+            animate={{
+              opacity: 1,
+              y: 0,
+            }}
+            transition={{
+              type: "spring",
+              stiffness: 100,
+              damping: 10,
+            }}
+            exit={{
+              opacity: 0,
+              y: -40,
+              x: 40,
+              filter: "blur(8px)",
+              scale: 2,
+              position: "absolute",
+            }}
+            className="inline-block"
+            key={currentWord}
           >
-            {word.split("").map((letter, letterIndex) => (
+            {currentWord.split(" ").map((word, wordIndex) => (
               <motion.span
-                key={word + letterIndex}
+                key={word + wordIndex}
                 initial={{ opacity: 0, y: 10, filter: "blur(8px)" }}
                 animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
                 transition={{
-                  delay: wordIndex * 0.3 + letterIndex * 0.05,
-                  duration: 0.2,
+                  delay: wordIndex * 0.3,
+                  duration: 0.3,
                 }}
-                className="inline-block"
+                className="inline-block whitespace-nowrap"
               >
-                {letter}
+                {word.split("").map((letter, letterIndex) => (
+                  <motion.span
+                    key={word + letterIndex}
+                    initial={{ opacity: 0, y: 10, filter: "blur(8px)" }}
+                    animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+                    transition={{
+                      delay: wordIndex * 0.3 + letterIndex * 0.05,
+                      duration: 0.2,
+                    }}
+                    className="inline-block"
+                  >
+                    {letter}
+                  </motion.span>
+                ))}
+                <span className="inline-block">&nbsp;</span>
               </motion.span>
             ))}
-            <span className="inline-block">&nbsp;</span>
           </motion.span>
-        ))}
-      </motion.span>
-    </AnimatePresence>
+        </AnimatePresence>
+      ) : (
+        currentWord
+      )}
+    </span>
   )
 }

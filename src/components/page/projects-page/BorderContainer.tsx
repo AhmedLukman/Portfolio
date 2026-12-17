@@ -1,4 +1,3 @@
-"use client"
 import { MovingBorder } from "@/components/ui/MovingBorder"
 import { cn } from "@heroui/react"
 import type { ReactNode } from "react"

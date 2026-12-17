@@ -1,0 +1,78 @@
+/* Keep the mask fixed so the browser can move just the small highlights. */
+.beams {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  translate: -50% -50%;
+  width: max(100vw, calc(100vh * 696 / 316));
+  aspect-ratio: 696 / 316;
+  container-type: size;
+  background: radial-gradient(
+    ellipse 224% 176% at 50.6% 10.76%,
+    #d4d4d40d 24%,
+    transparent 43.6%
+  );
+  mask: url("./beams.svg") center / 100% 100% no-repeat;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .beams span {
+    position: absolute;
+    width: 9%;
+    height: 3%;
+    translate: -50% -50%;
+    background: linear-gradient(
+      90deg,
+      transparent,
+      #ae48ff33 25%,
+      #6344f566 67%,
+      #18ccfc66 95%,
+      transparent
+    );
+    animation: trace linear infinite;
+  }
+}
+
+/* Positions and tangent angles sampled from the base curve in beams.svg.
+   Container units keep the path aligned as the viewport changes. */
+@keyframes trace {
+  0% {
+    transform: translate(-46.89cqw, -12.12cqh) rotate(64deg);
+  }
+  8.33% {
+    transform: translate(-41.38cqw, 9.3cqh) rotate(57deg);
+  }
+  16.67% {
+    transform: translate(-33.87cqw, 31.92cqh) rotate(50deg);
+  }
+  25% {
+    transform: translate(-24.07cqw, 54.46cqh) rotate(42deg);
+  }
+  33.33% {
+    transform: translate(-11.71cqw, 75.6cqh) rotate(33deg);
+  }
+  41.67% {
+    transform: translate(3.5cqw, 94.06cqh) rotate(24deg);
+  }
+  50% {
+    transform: translate(21.84cqw, 108.54cqh) rotate(15deg);
+  }
+  58.33% {
+    transform: translate(40.18cqw, 123.02cqh) rotate(24deg);
+  }
+  66.67% {
+    transform: translate(55.39cqw, 141.49cqh) rotate(33deg);
+  }
+  75% {
+    transform: translate(67.75cqw, 162.63cqh) rotate(42deg);
+  }
+  83.33% {
+    transform: translate(77.54cqw, 185.17cqh) rotate(50deg);
+  }
+  91.67% {
+    transform: translate(85.06cqw, 207.79cqh) rotate(57deg);
+  }
+  100% {
+    transform: translate(90.57cqw, 229.21cqh) rotate(64deg);
+  }
+}

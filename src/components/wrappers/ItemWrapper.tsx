@@ -27,7 +27,7 @@ const ItemWrapper = ({
     <Component
       ref={ref}
       className={cn(
-        "z-10 opacity-0",
+        "z-10 opacity-0 motion-reduce:animate-none motion-reduce:opacity-100",
         {
           "animate-slide-in-from-left": inView && index % 2 === 0,
           "animate-slide-in-from-right": inView && index % 2 !== 0,

@@ -1,14 +1,11 @@
 "use client"
 
 import { RippleLink } from "@/components/ui/Ripple"
-import { useNavigation } from "@/lib/contexts/NavigationContext"
-import { getExternalLinkProps } from "@/lib/utils"
 import { IconDefinition } from "@fortawesome/fontawesome-svg-core"
 import { faArrowUpRightFromSquare } from "@fortawesome/free-solid-svg-icons"
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome"
 import { cn } from "@heroui/react"
 import { usePathname } from "next/navigation"
-import { useEffect, useRef } from "react"
 
 const SideNavLinkButton = ({
   link,
@@ -18,17 +15,6 @@ const SideNavLinkButton = ({
   isSocial?: boolean
 }) => {
   const pathname = usePathname()
-  const { closeMobileMenu } = useNavigation()
-
-  const prevPathRef = useRef(pathname)
-
-  useEffect(() => {
-    // Only close if pathname actually changed (not on initial mount)
-    if (prevPathRef.current !== pathname) {
-      closeMobileMenu()
-    }
-    prevPathRef.current = pathname
-  }, [pathname, closeMobileMenu])
 
   const isActive =
     link.path === "/" ? pathname === link.path : pathname.startsWith(link.path)
@@ -46,7 +32,8 @@ const SideNavLinkButton = ({
             isActive,
         },
       )}
-      {...getExternalLinkProps(isSocial)}
+      target={isSocial ? "_blank" : undefined}
+      rel={isSocial ? "noopener noreferrer" : undefined}
     >
       <FontAwesomeIcon
         className={cn(

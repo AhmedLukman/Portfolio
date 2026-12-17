@@ -90,7 +90,8 @@ export const AnimatedTooltip = ({
           <div className="flex flex-col items-center justify-center gap-2">
             {"src" in rest ? (
               <Image
-                preload
+                width={44}
+                height={44}
                 onMouseMove={handleMouseMove}
                 src={rest.src}
                 alt={name}

@@ -1,12 +1,7 @@
 "use client"
 
-import {
-  motion,
-  useAnimationFrame,
-  useMotionTemplate,
-  useMotionValue,
-} from "motion/react"
-import { useRef, type ReactNode } from "react"
+import type { ReactNode } from "react"
+import { useInView } from "react-intersection-observer"
 
 export function MovingBorder({
   children,
@@ -15,46 +10,21 @@ export function MovingBorder({
   children: ReactNode
   duration?: number
 }) {
-  const path = useRef<SVGRectElement>(null)
-  const x = useMotionValue(0)
-  const y = useMotionValue(0)
-  const transform = useMotionTemplate`translate(${x}px, ${y}px) translate(-50%, -50%)`
-
-  useAnimationFrame((time) => {
-    if (!path.current) return
-    const length = path.current.getTotalLength()
-    if (!length) return
-    const point = path.current.getPointAtLength(
-      ((time % duration) / duration) * length,
-    )
-    x.set(point.x)
-    y.set(point.y)
-  })
+  const { ref, inView } = useInView()
 
   return (
-    <>
-      <svg
-        aria-hidden="true"
-        preserveAspectRatio="none"
-        className="absolute h-full w-full"
-        width="100%"
-        height="100%"
-      >
-        <rect
-          ref={path}
-          fill="none"
-          width="100%"
-          height="100%"
-          rx="30%"
-          ry="30%"
-        />
-      </svg>
-      <motion.div
-        className="absolute top-0 left-0 inline-block"
-        style={{ transform }}
+    <div ref={ref} aria-hidden="true" className="absolute inset-0">
+      <div
+        className="absolute top-0 left-0 motion-safe:animate-[trace-border_linear_infinite]"
+        style={{
+          offsetPath: "inset(0 round 30%)",
+          offsetRotate: "0deg",
+          animationDuration: `${duration}ms`,
+          animationPlayState: inView ? "running" : "paused",
+        }}
       >
         {children}
-      </motion.div>
-    </>
+      </div>
+    </div>
   )
 }

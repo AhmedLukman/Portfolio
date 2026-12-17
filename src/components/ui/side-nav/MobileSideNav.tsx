@@ -1,14 +1,19 @@
 "use client"
 
 import { RippleButton } from "@/components/ui/Ripple"
-import { useNavigation } from "@/lib/contexts/NavigationContext"
 import { faBars, faXmark } from "@fortawesome/free-solid-svg-icons"
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome"
 import { AnimatePresence, motion } from "motion/react"
+import { usePathname } from "next/navigation"
+import { useState } from "react"
 import SideNavContent from "./SideNavContent"
 
 const MobileSideNav = () => {
-  const { isMobileMenuOpen, setIsMobileMenuOpen } = useNavigation()
+  const pathname = usePathname()
+  const [openOnPath, setOpenOnPath] = useState<string | null>(null)
+  const isMobileMenuOpen = openOnPath === pathname
+  // Clear the previous menu even when navigating via the browser's Back button.
+  if (openOnPath !== null && !isMobileMenuOpen) setOpenOnPath(null)
 
   return (
     <>
@@ -20,7 +25,7 @@ const MobileSideNav = () => {
           aria-label={isMobileMenuOpen ? "Close menu" : "Open menu"}
           aria-expanded={isMobileMenuOpen}
           aria-controls="mobile-navigation"
-          onPress={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+          onPress={() => setOpenOnPath(isMobileMenuOpen ? null : pathname)}
           className="overflow-hidden bg-[#262c35]/80 text-white"
         >
           <FontAwesomeIcon
