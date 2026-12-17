@@ -159,7 +159,7 @@ export const PROJECTS: Project[] = [
       site: "https://github.com/AhmedLukman/wekan-cli/releases/latest",
       siteLabel: "Download CLI",
       source: "https://github.com/AhmedLukman/wekan-cli",
-      status: ProjectStatus.pending,
+      status: ProjectStatus.completed,
       startDate: new Date(2026, 7, 21),
     },
     image: WekanCLI,
